@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from src.uvm26.assembler import parse_program
-from src.uvm26.machine_code import encode_instruction
+from src.uvm26.machine_code import decode_program, encode_instruction
 
 SOURCE = Path(__file__).with_name("programs") / "spec.csv"
 REFERENCE = [
@@ -22,3 +22,16 @@ class MachineCodeTest(unittest.TestCase):
         source = SOURCE.read_text(encoding="utf-8")
         encoded = [encode_instruction(item) for item in parse_program(source)]
         self.assertEqual(encoded, REFERENCE)
+
+    def test_decode_reference_bytes(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        decoded = list(decode_program(b"".join(REFERENCE)))
+        self.assertEqual(decoded, parse_program(source))
+
+    def test_decode_truncated_or_unknown_command(self):
+        cases = [(b"\x00", "неполная команда"), (bytes(6), "неизвестный код")]
+        for suffix, message in cases:
+            with self.subTest(suffix=suffix):
+                pattern = f"смещение 6: {message}"
+                with self.assertRaisesRegex(ValueError, pattern):
+                    list(decode_program(REFERENCE[0] + suffix))

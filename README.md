@@ -55,6 +55,35 @@ python -m src.uvm26 assemble tests/programs/spec.csv spec.bin --test
 0x22, 0x52, 0xE3, 0x11, 0xA7, 0x01
 ```
 
+```text
+python -m src.uvm26 run BINARY DUMP START END
+```
+
+`BINARY` — двоичная программа, `DUMP` — путь для CSV-дампа, `START` и `END` —
+адреса начала и конца диапазона включительно. У дампа два столбца, `address` и
+`value`. Память данных состоит из 4096 изначально нулевых ячеек и отделена от
+двоичной программы. Константы и смещения интерпретируются как знаковые числа
+в дополнительном коде. Выход вычисленного адреса за пределы памяти вызывает
+ошибку. На третьем этапе исполняются `load`, `read` и `write`.
+
+## Копирование массива
+
+Программа копирует `[8, -5, 22, 0]` из ячеек 10–13 в ячейки 20–23.
+
+```text
+mkdir build
+python -m src.uvm26 assemble tests/programs/copy.csv build/copy.bin
+python -m src.uvm26 run build/copy.bin build/copy.csv 20 23
+```
+
+```csv
+address,value
+20,8
+21,-5
+22,22
+23,0
+```
+
 ## Тесты
 
 ```text
