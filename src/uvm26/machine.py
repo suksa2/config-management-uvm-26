@@ -34,8 +34,13 @@ def execute_instruction(instruction: Instruction, memory: list[int]) -> None:
         case Opcode.WRITE:
             source, destination = instruction.operands
             memory[destination] = memory[source]
-        case opcode:
-            raise ValueError(f"команда {opcode.name} пока не исполняется")
+        case Opcode.ASR:
+            count, pointer, source = instruction.operands
+            amount = memory[count]
+            if amount < 0:
+                raise ValueError(f"отрицательная величина сдвига: {amount}")
+            destination = check_address(memory[pointer])
+            memory[destination] = memory[source] >> amount
 
 
 def run_program(code: bytes) -> list[int]:

@@ -38,3 +38,18 @@ class MachineTest(unittest.TestCase):
             with self.subTest(offset=offset):
                 with self.assertRaisesRegex(ValueError, "команда 1: адрес"):
                     run_source(f"read,{offset},0,1")
+
+    def test_arithmetic_shift_writes_to_indirect_destination(self):
+        source = (PROGRAMS / "shift.csv").read_text(encoding="utf-8")
+        memory = run_source(source)
+        self.assertEqual(memory[300:304], [-3, 5, -1, 7])
+        self.assertEqual(memory[10:14], [-9, 40, -1048576, 7])
+
+    def test_shift_rejects_negative_count(self):
+        pattern = "отрицательная величина сдвига"
+        with self.assertRaisesRegex(ValueError, pattern):
+            run_source("load,1,-1\nasr,1,2,3")
+
+    def test_shift_rejects_invalid_indirect_destination(self):
+        with self.assertRaisesRegex(ValueError, "адрес -1 вне диапазона"):
+            run_source("load,2,-1\nasr,1,2,3")
